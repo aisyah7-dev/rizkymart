@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Sifa Market</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+
+body{
+background:linear-gradient(135deg,#1e3c72,#2a5298);
+min-height:100vh;
+color:white;
+}
+
+header{
+padding:20px;
+text-align:center;
+font-size:24px;
+font-weight:bold;
+letter-spacing:2px;
+}
+
+.container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.1);
+backdrop-filter:blur(10px);
+padding:20px;
+border-radius:15px;
+text-align:center;
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+background:rgba(255,255,255,0.2);
+}
+
+button{
+background:#00c6ff;
+background:linear-gradient(to right,#00c6ff,#0072ff);
+border:none;
+padding:10px 15px;
+border-radius:8px;
+color:white;
+cursor:pointer;
+margin-top:10px;
+transition:0.3s;
+}
+
+button:hover{opacity:0.8;}
+
+.cart{
+position:fixed;
+top:20px;
+right:20px;
+background:rgba(255,255,255,0.2);
+padding:10px 15px;
+border-radius:10px;
+backdrop-filter:blur(10px);
+}
+
+.checkout{
+margin:20px;
+background:rgba(255,255,255,0.15);
+padding:20px;
+border-radius:15px;
+backdrop-filter:blur(10px);
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border:none;
+border-radius:8px;
+}
+
+/* CHAT */
+#chatBtn{
+position:fixed;
+bottom:20px;
+right:20px;
+width:60px;
+height:60px;
+border-radius:50%;
+background:linear-gradient(to right,#00c6ff,#0072ff);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:24px;
+cursor:pointer;
+box-shadow:0 5px 20px rgba(0,0,0,0.3);
+}
+
+#chatBox{
+position:fixed;
+bottom:90px;
+right:20px;
+width:300px;
+background:white;
+color:black;
+border-radius:15px;
+display:none;
+flex-direction:column;
+overflow:hidden;
+box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+.chat-header{
+background:#0072ff;
+color:white;
+padding:10px;
+font-weight:bold;
+}
+
+.chat-body{
+height:250px;
+padding:10px;
+overflow-y:auto;
+font-size:14px;
+}
+
+.chat-input{
+display:flex;
+border-top:1px solid #ccc;
+}
+
+.chat-input input{
+flex:1;
+border:none;
+padding:8px;
+}
+
+.chat-input button{
+border:none;
+background:#0072ff;
+color:white;
+padding:8px;
+}
+
+.me{text-align:right;margin:5px;}
+.admin{text-align:left;margin:5px;color:#0072ff;}
+
+</style>
+</head>
+
+<body>
+
+<header>SIFA MARKET</header>
+
+<div class="cart">
+🛒 Rp <span id="total">0</span>
+</div>
+
+<div class="container">
+
+<div class="card">
+<h3>Nasi Goreng</h3>
+<p>Rp 15000</p>
+<button onclick="add(15000)">Tambah</button>
+</div>
+
+<div class="card">
+<h3>Mie Ayam</h3>
+<p>Rp 12000</p>
+<button onclick="add(12000)">Tambah</button>
+</div>
+
+<div class="card">
+<h3>Ayam Geprek</h3>
+<p>Rp 18000</p>
+<button onclick="add(18000)">Tambah</button>
+</div>
+
+</div>
+
+<div class="checkout">
+<h3>Checkout</h3>
+<input type="text" id="nama" placeholder="Nama">
+<input type="text" id="hp" placeholder="No HP">
+<input type="text" id="alamat" placeholder="Alamat">
+<button onclick="checkout()">Lanjut Pembayaran</button>
+</div>
+
+<!-- CHAT -->
+<div id="chatBtn" onclick="toggleChat()">💬</div>
+
+<div id="chatBox">
+<div class="chat-header">Chat Admin</div>
+<div id="chatMessages" class="chat-body"></div>
+<div class="chat-input">
+<input type="text" id="msg" placeholder="Tulis pesan...">
+<button onclick="sendMsg()">Kirim</button>
+</div>
+</div>
+
+<script>
+let total=0;
+
+function add(price){
+total+=price;
+document.getElementById("total").innerText=total;
+}
+
+function checkout(){
+let nama=document.getElementById("nama").value;
+let hp=document.getElementById("hp").value;
+let alamat=document.getElementById("alamat").value;
+
+if(total==0 || nama=="" || hp=="" || alamat==""){
+alert("Lengkapi data & pilih produk!");
+return;
+}
+
+let data={nama,hp,alamat,total};
+localStorage.setItem("checkoutData",JSON.stringify(data));
+window.location.href="payment.html";
+}
+
+/* CHAT */
+function toggleChat(){
+let box=document.getElementById("chatBox");
+box.style.display=box.style.display=="flex"?"none":"flex";
+loadChat();
+}
+
+function sendMsg(){
+let text=document.getElementById("msg").value.trim();
+if(text=="")return;
+
+let chats=JSON.parse(localStorage.getItem("chatData"))||[];
+chats.push({from:"Pembeli",text,waktu:new Date().toLocaleTimeString()});
+localStorage.setItem("chatData",JSON.stringify(chats));
+document.getElementById("msg").value="";
+loadChat();
+}
+
+function loadChat(){
+let chats=JSON.parse(localStorage.getItem("chatData"))||[];
+let box=document.getElementById("chatMessages");
+box.innerHTML="";
+chats.forEach(c=>{
+if(c.from=="Pembeli"){
+box.innerHTML+=`<div class="me">${c.text}<br><small>${c.waktu}</small></div>`;
+}else{
+box.innerHTML+=`<div class="admin">${c.text}<br><small>${c.waktu}</small></div>`;
+}
+});
+box.scrollTop=box.scrollHeight;
+}
+
+setInterval(loadChat,2000);
+</script>
+
+</body>
+</html>
+
