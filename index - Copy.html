@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Admin Sifa Market</title>
+
+<style>
+body{
+    font-family:Arial;
+    margin:0;
+    background:#f0f2f5;
+}
+
+header{
+    background:#4CAF50;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.container{
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    margin:10px 0;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+button{
+    padding:5px 10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    margin-right:5px;
+}
+
+.btn-proses{ background:orange; color:white; }
+.btn-selesai{ background:green; color:white; }
+.btn-hapus{ background:red; color:white; }
+
+.dashboard{
+    display:flex;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.stat{
+    flex:1;
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    text-align:center;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.login{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.login-box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+    text-align:center;
+}
+
+input{
+    padding:8px;
+    margin:5px 0;
+    width:200px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginPage" class="login">
+    <div class="login-box">
+        <h3>Login Admin</h3>
+        <input type="password" id="password" placeholder="Masukkan Password"><br>
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<div id="adminPage" style="display:none;">
+
+<header>📊 Dashboard Admin - Sifa Market</header>
+
+<div class="container">
+
+<div class="dashboard">
+    <div class="stat">
+        <h3 id="totalPesanan">0</h3>
+        <p>Total Pesanan</p>
+    </div>
+    <div class="stat">
+        <h3 id="totalOmzet">Rp 0</h3>
+        <p>Total Omzet</p>
+    </div>
+</div>
+
+<h3>📦 Daftar Pesanan</h3>
+<div id="orderList"></div>
+
+</div>
+</div>
+
+<script>
+
+const ADMIN_PASSWORD = "12345"; // GANTI PASSWORD
+
+function login(){
+    let pass = document.getElementById("password").value;
+    if(pass === ADMIN_PASSWORD){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("adminPage").style.display="block";
+        tampilkanPesanan();
+    } else {
+        alert("Password salah!");
+    }
+}
+
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+function tampilkanPesanan(){
+    let container = document.getElementById("orderList");
+    container.innerHTML="";
+    
+    let totalOmzet = 0;
+
+    if(orders.length===0){
+        container.innerHTML="<p>Tidak ada pesanan.</p>";
+    }
+
+    orders.forEach((order,index)=>{
+        if(!order.status) order.status="Menunggu";
+
+        totalOmzet += Number(order.total);
+
+        container.innerHTML += `
+        <div class="card">
+            <b>Tanggal:</b> ${order.tanggal || "-"}<br>
+            <b>Nama:</b> ${order.nama}<br>
+            <b>No HP:</b> ${order.hp}<br>
+            <b>Alamat:</b> ${order.alamat}<br>
+            <b>Total:</b> Rp ${order.total}<br>
+            <b>Metode:</b> ${order.metode}<br>
+            <b>Status:</b> ${order.status}<br><br>
+
+            <button class="btn-proses" onclick="ubahStatus(${index}, 'Diproses')">Proses</button>
+            <button class="btn-selesai" onclick="ubahStatus(${index}, 'Selesai')">Selesai</button>
+            <button class="btn-hapus" onclick="hapus(${index})">Hapus</button>
+        </div>
+        `;
+    });
+
+    document.getElementById("totalPesanan").innerText = orders.length;
+    document.getElementById("totalOmzet").innerText = "Rp " + totalOmzet;
+}
+
+function ubahStatus(index, status){
+    orders[index].status = status;
+    localStorage.setItem("orders", JSON.stringify(orders));
+    tampilkanPesanan();
+}
+
+function hapus(index){
+    orders.splice(index,1);
+    localStorage.setItem("orders", JSON.stringify(orders));
+    tampilkanPesanan();
+}
+
+</script>
+
+</body>
+</html>
+    
