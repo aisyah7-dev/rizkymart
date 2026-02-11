@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pembayaran - Sifa Market</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#4CAF50,#2E7D32);
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    width:400px;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+p{
+    margin:5px 0;
+}
+
+select, button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    background:#4CAF50;
+    color:white;
+    border:none;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#388E3C;
+}
+
+.hidden{
+    display:none;
+}
+
+.qr{
+    text-align:center;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<h2>Pembayaran</h2>
+
+<p><b>Nama:</b> <span id="nama"></span></p>
+<p><b>No HP:</b> <span id="hp"></span></p>
+<p><b>Alamat:</b> <span id="alamat"></span></p>
+<p><b>Total:</b> Rp <span id="total"></span></p>
+
+<hr>
+
+<label>Pilih Metode Pembayaran:</label>
+<select id="metode" onchange="showMethod()">
+    <option value="">-- Pilih --</option>
+    <option value="transfer">Transfer Bank</option>
+    <option value="qris">QRIS</option>
+    <option value="cod">COD</option>
+</select>
+
+<div id="transferBox" class="hidden">
+    <p>Transfer ke:</p>
+    <b>BCA 1234567890</b><br>
+    <b>a.n Sifa Market</b>
+</div>
+
+<div id="qrisBox" class="hidden qr">
+    <p>Scan QR berikut:</p>
+    <img id="qrImg" width="200">
+</div>
+
+<div id="codBox" class="hidden">
+    <p>Bayar saat barang sampai.</p>
+</div>
+
+<button onclick="confirmPayment()">Konfirmasi Pembayaran</button>
+
+</div>
+</div>
+
+<script>
+
+// Ambil data checkout
+let data = localStorage.getItem("checkoutData");
+
+if(!data){
+    alert("Tidak ada data pesanan!");
+    window.location.href="index.html";
+}else{
+    data = JSON.parse(data);
+
+    document.getElementById("nama").textContent = data.nama;
+    document.getElementById("hp").textContent = data.hp;
+    document.getElementById("alamat").textContent = data.alamat;
+    document.getElementById("total").textContent = data.total;
+}
+
+// QR aman
+document.getElementById("qrImg").src =
+"https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=SifaMarket";
+
+// Tampilkan metode
+function showMethod(){
+    document.getElementById("transferBox").classList.add("hidden");
+    document.getElementById("qrisBox").classList.add("hidden");
+    document.getElementById("codBox").classList.add("hidden");
+
+    let metode = document.getElementById("metode").value;
+
+    if(metode==="transfer"){
+        document.getElementById("transferBox").classList.remove("hidden");
+    }
+    if(metode==="qris"){
+        document.getElementById("qrisBox").classList.remove("hidden");
+    }
+    if(metode==="cod"){
+        document.getElementById("codBox").classList.remove("hidden");
+    }
+}
+
+// Konfirmasi pembayaran
+function confirmPayment(){
+    let metode = document.getElementById("metode").value;
+
+    if(metode===""){
+        alert("Pilih metode pembayaran dulu!");
+        return;
+    }
+
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+    orders.push(data);
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    localStorage.removeItem("checkoutData");
+
+    alert("Pembayaran berhasil! Pesanan dikirim ke admin.");
+
+    window.location.href="index.html";
+}
+
+</script>
+
+</body>
+</html>
+
